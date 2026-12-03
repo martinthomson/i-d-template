@@ -1,10 +1,31 @@
-# Auto-update GitHub Actions
+# Auto-update GitHub Actions, Ruby gems, and Python packages
 version: 2
 updates:
-  - package-ecosystem:
-      - "Bundler"
-      - "github-actions"
-      - "pip"
-    directory: "/"
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/template/.github/workflows"
     schedule:
       interval: "weekly"
+
+  - package-ecosystem: "bundler"
+    directories:
+      - "/"
+      - "/docker/action"
+    schedule:
+      interval: "weekly"
+    groups:
+      ruby:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pip"
+    directories:
+      - "/"
+      - "/docker/action"
+    schedule:
+      interval: "weekly"
+    groups:
+      python:
+        patterns:
+          - "*"
