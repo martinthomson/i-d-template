@@ -26,6 +26,13 @@ endif # TRACE_FILE
 latest:: txt html
 
 MAKEFLAGS += --no-builtin-rules --no-builtin-variables --no-print-directory
+# Build in parallel unless a job count was given (e.g., `make -j1`).
+# Apple's make 3.81 can't change -j from a makefile, so leave it serial.
+ifeq (,$(filter 3.%,$(MAKE_VERSION)))
+ifeq (,$(filter -j%,$(MAKEFLAGS)))
+MAKEFLAGS += -j$(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1) --output-sync=target
+endif
+endif
 .PHONY: all latest
 .SUFFIXES:
 .DELETE_ON_ERROR:
