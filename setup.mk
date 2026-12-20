@@ -106,6 +106,8 @@ setup-master:
 	$(error The setup-master make target was renamed to setup-default-branch)
 
 .PHONY: setup-default-branch
+# These run `git add` and commit, so their prerequisites can't touch the index in parallel.
+.NOTPARALLEL: setup-default-branch setup-files
 setup-default-branch: setup-files README.md setup-gitignore setup-note
 	git $(CI_AUTHOR) commit -m "Setup repository for $(firstword $(drafts)) using https://github.com/martinthomson/i-d-template"
 

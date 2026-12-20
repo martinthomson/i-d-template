@@ -116,6 +116,8 @@ else
 UPDATE_CI :=
 endif
 update-files: auto_update update-codeowners update-gitignore update-makefile update-readme $(UPDATE_CI)
+# These all make commits, so run them one at a time.
+.NOTPARALLEL: update-files
 
 update-venue: auto_update $(drafts_source)
 	./$(LIBDIR)/update-venue.sh $(GITHUB_USER) $(GITHUB_REPO) $(drafts_source)
