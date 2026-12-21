@@ -50,6 +50,55 @@ lint:: wc
 You can add multiple linters as you like.
 
 
+## Checking ASN.1
+
+A draft that defines an ASN.1 module quotes it as text, so a syntax error goes
+unnoticed until someone extracts and compiles the module.  [Glint](https://github.com/turbolight-solutions/glint)
+checks ASN.1 in Markdown (`~~~asn.1` blocks), RFCXML, and plain text: it parses
+each module, resolves `IMPORTS` against a corpus of modules from RFCs and active
+Internet-Drafts, and compares the modules against the snippets quoted in the
+prose.  Glint is not part of the template; run it as a separate job, as
+[merkle-tree-certs](https://github.com/ietf-plants-wg/merkle-tree-certs/blob/main/.github/workflows/asn1.yml)
+does:
+
+```yaml
+name: Check ASN.1
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  asn1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check ASN.1
+        uses: turbolight-solutions/glint/action@v0.0.12
+        with:
+          files: draft-*.md
+          version: v0.0.12
+          upload: 'false'
+```
+
+The action installs the release named by `version`, downloads the current
+corpus, and fails the job when the check reports an error.  Set `version` to the
+release in the action tag so that a new release cannot change the result without
+a commit.  Findings appear in the job log; `upload: 'false'` skips the SARIF
+upload to code scanning, which pull requests from forks cannot perform because
+they lack `security-events: write`.
+
+A `glint.toml` file in the repository root holds settings, and a `-- glint:`
+directive in a comment inside a block changes how that block is checked.  The
+[Glint documentation](https://github.com/turbolight-solutions/glint/tree/main/docs)
+describes both, along with the diagnostic codes and `glint explain`.
+
+
 ## Installing Dependencies
 
 CI runs in a limited docker image, which means that you probably won't have
